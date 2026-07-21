@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-KG39HR5C');</script>
+<!-- End Google Tag Manager -->
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Placenet Live · Tu local puede tener su propia app de citas</title>
+<meta name="description" content="Placenet convierte tu discoteca, bar musical o sala de eventos en un espacio donde las personas que ya están dentro se conocen, chatean y conectan desde el móvil. 25 €/mes, sin permanencia." />
+<meta property="og:title" content="Placenet Live · Tu local puede tener su propia app de citas" />
+<meta property="og:description" content="Una app social para que las personas presentes en tu local se conozcan y chateen, sin intercambiar datos de contacto. 25 €/mes, sin permanencia." />
+<meta property="og:type" content="website" />
+<link rel="icon" href="img/favicon.ico" sizes="any" />
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png" />
+<link rel="icon" type="image/png" sizes="16x16" href="img/favicon-16.png" />
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet" />
+<style>
+/* ============================================================
+   PLACENET LIVE — "app social para tu local" (v2, estructura propia)
+   Misma marca que placenet-locales-v2, arquitectura distinta:
+   hero fotográfico a sangre + precio visible desde el arranque.
+   ============================================================ */
+:root{
+  --violet:#C389FF; --orange:#FF9052; --gold:#EFC041; --blue:#8ACAF2;
+  --indigo:#635FE5; --indigo-600:#5048d6;
+  --ink:#000122; --ink-2:#0c0a2e;
+  --cream:#EFE5D7; --cream-2:#F4ECE0; --paper:#FFFCF6;
+  --line:#E2D6C3; --line-2:#D8CAB3;
+  --text:#1B1733; --muted:#6E6657; --muted-2:#9A8F7C;
+  --grad-cool:linear-gradient(135deg,#C389FF 0%,#635FE5 48%,#8ACAF2 100%);
+  --grad-warm:linear-gradient(135deg,#FF9052 0%,#EFC041 100%);
+  --grad-ink:radial-gradient(120% 120% at 80% 0%,#1d1a45 0%,#000122 62%);
+  --r-card:22px; --r-input:12px;
+  --shadow-sm:0 2px 10px rgba(50,38,20,.07);
+  --shadow:0 18px 50px rgba(50,38,20,.12);
+  --shadow-lg:0 40px 90px rgba(40,30,15,.20);
+  --maxw:1180px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{font-family:"DM Sans",system-ui,-apple-system,sans-serif;color:var(--text);background:var(--paper);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3,h4,.display{font-family:"Outfit",sans-serif;letter-spacing:-.02em;line-height:1.05}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+section{position:relative}
+section[id]{scroll-margin-top:90px}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;font-family:"Outfit",sans-serif;font-weight:600;font-size:1rem;
+  padding:.92rem 1.6rem;border-radius:999px;border:1px solid transparent;cursor:pointer;
+  transition:transform .18s cubic-bezier(.16,1,.3,1),box-shadow .18s,background .18s,color .18s;white-space:nowrap}
+.btn:active{transform:translateY(1px) scale(.99)}
+.btn-primary{background:var(--indigo);color:#fff;box-shadow:0 10px 24px rgba(99,95,229,.30)}
+.btn-primary:hover{background:var(--indigo-600);transform:translateY(-2px);box-shadow:0 16px 34px rgba(99,95,229,.40)}
+.btn-video{background:var(--orange);color:var(--ink);border-color:var(--orange)}
+.btn-video:hover{background:#ff7e35;transform:translateY(-2px);box-shadow:0 14px 30px rgba(255,144,82,.42)}
+.btn-ghost{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.35)}
+.btn-ghost:hover{background:rgba(255,255,255,.18);transform:translateY(-2px)}
+.btn-lg{padding:1.05rem 2rem;font-size:1.06rem}
+.btn .play{width:20px;height:20px;border-radius:50%;background:currentColor;position:relative;flex:none;opacity:.95}
+.btn .play::after{content:"";position:absolute;top:50%;left:53%;transform:translate(-50%,-50%);border-style:solid;border-width:5px 0 5px 8px;border-color:transparent transparent transparent var(--cream)}
+.btn-primary .play::after{border-left-color:var(--indigo)}
+
+/* ---------- header ---------- */
+header.nav{position:fixed;top:0;left:0;right:0;z-index:50;background:transparent;transition:background .25s,border-color .25s}
+header.nav.solid{background:rgba(239,229,215,.9);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;height:76px;gap:1rem}
+.brand img{height:48px;width:auto}
+.brand .white{display:block} .brand .dark{display:none}
+header.nav.solid .brand .white{display:none} header.nav.solid .brand .dark{display:block}
+.nav-links{display:flex;align-items:center;gap:1.9rem}
+.nav-links a{font-size:.93rem;color:rgba(255,255,255,.88);font-weight:500;transition:color .15s}
+header.nav.solid .nav-links a{color:var(--muted)}
+.nav-links a:hover{color:#fff}
+header.nav.solid .nav-links a:hover{color:var(--text)}
+.nav-menu-cta{display:none}
+.nav-toggle{display:none;background:none;border:none;cursor:pointer;padding:8px}
+.nav-toggle span{display:block;width:22px;height:2px;background:#fff;margin:5px 0;border-radius:2px;transition:.25s}
+header.nav.solid .nav-toggle span{background:var(--ink)}
+@media(max-width:940px){
+  .nav-links{position:fixed;inset:76px 0 auto 0;flex-direction:column;gap:0;background:var(--cream);border-bottom:1px solid var(--line);
+    padding:1rem 24px 1.4rem;transform:translateY(-130%);transition:transform .3s cubic-bezier(.16,1,.3,1);box-shadow:var(--shadow);align-items:stretch}
+  .nav-links.open{transform:translateY(0)}
+  .nav-links a{padding:.85rem 0;border-bottom:1px solid var(--line);font-size:1.05rem;color:var(--text) !important}
+  .nav .nav-cta .btn-primary{display:none}
+  .nav-menu-cta{display:flex !important;justify-content:center;border-bottom:none !important;margin-top:1rem;color:#fff !important}
+  .nav-toggle{display:block}
+}
+
+/* ---------- HERO (foto a sangre) ---------- */
+.hero-photo{position:relative;min-height:94vh;display:flex;align-items:center;color:#fff;overflow:hidden}
+.hero-photo .bg{position:absolute;inset:0;z-index:0}
+.hero-photo .bg img{width:100%;height:100%;object-fit:cover;object-position:center 38%}
+.hero-photo .overlay{position:absolute;inset:0;z-index:1;background:linear-gradient(105deg,rgba(0,1,34,.94) 0%,rgba(0,1,34,.78) 34%,rgba(0,1,34,.42) 62%,rgba(0,1,34,.15) 100%)}
+.hero-photo .wrap{position:relative;z-index:2;padding:150px 24px 90px}
+.hero-inner{max-width:640px}
+.eyebrow-pill{display:inline-flex;align-items:center;gap:.5rem;font-family:"Outfit";font-weight:600;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:rgba(255,255,255,.14);padding:.45rem .9rem;border-radius:999px;border:1px solid rgba(255,255,255,.28);margin-bottom:1.3rem}
+.hero-photo h1{font-size:clamp(2.2rem,4.4vw,3.4rem);font-weight:800;margin:0 0 1.1rem;max-width:16ch;color:#fff}
+.hero-photo h1 .accent{background:var(--grad-cool);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero-photo p.sub{font-size:1.14rem;color:rgba(255,255,255,.84);max-width:42ch;margin-bottom:1.8rem}
+.hero-price{display:flex;align-items:baseline;gap:.9rem;padding:1.1rem 0;margin-bottom:1.8rem;border-top:1px solid rgba(255,255,255,.22);border-bottom:1px solid rgba(255,255,255,.22)}
+.hero-price .amt{font-family:"Outfit";font-weight:800;font-size:2.6rem;color:#fff;line-height:1}
+.hero-price .amt small{font-size:1.1rem;font-weight:600;color:rgba(255,255,255,.75)}
+.hero-price .cap{font-family:"Outfit";font-weight:600;font-size:.95rem;color:var(--gold)}
+.hero-actions{display:flex;flex-wrap:wrap;gap:.9rem}
+
+/* ---------- STRIP (franja de confianza) ---------- */
+.strip{background:var(--cream-2);border-bottom:1px solid var(--line)}
+.strip-inner{display:flex;justify-content:center;flex-wrap:wrap}
+.strip-item{display:flex;align-items:center;gap:.55rem;padding:1rem 1.8rem;font-family:"Outfit";font-weight:600;font-size:.9rem;color:var(--text);border-right:1px solid var(--line)}
+.strip-item:last-child{border-right:none}
+.strip-item .dot{width:6px;height:6px;border-radius:50%;background:var(--indigo);flex:none}
+@media(max-width:700px){.strip-item{border-right:none;padding:.7rem 1rem;width:100%;justify-content:center;border-bottom:1px solid var(--line)}.strip-item:last-child{border-bottom:none}}
+
+/* ---------- section heads ---------- */
+.section-pad{padding:92px 0}
+.center{text-align:center}
+.shead{max-width:700px;margin:0 auto 48px}
+.shead h2{font-size:clamp(1.85rem,3.6vw,2.5rem);font-weight:800}
+.shead p{font-size:1.08rem;color:var(--muted);margin-top:.9rem}
+.kicker{font-family:"Outfit";font-weight:700;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--indigo);display:inline-block;margin-bottom:.85rem}
+
+/* ---------- PRECIO SPOTLIGHT ---------- */
+.precio-spot{background:var(--paper);position:relative;overflow:hidden}
+.precio-spot::before{content:"";position:absolute;width:520px;height:520px;left:50%;top:-260px;transform:translateX(-50%);background:radial-gradient(circle,rgba(99,95,229,.10),transparent 65%);pointer-events:none}
+.precio-grid{display:grid;grid-template-columns:296px minmax(0,560px);gap:52px;align-items:center;justify-content:center;position:relative;z-index:1}
+.app-phone{width:296px;flex:none;border-radius:42px;background:#0c0a2e;padding:10px;box-shadow:var(--shadow-lg)}
+.app-phone .screen{border-radius:32px;overflow:hidden;background:#fff;line-height:0}
+.app-phone .screen img{width:100%;display:block}
+.spot-card{max-width:620px;background:var(--cream);border:1px solid var(--line);border-radius:28px;padding:44px 40px;box-shadow:var(--shadow-lg);position:relative;z-index:1}
+.spot-card::before{content:"";position:absolute;top:0;left:0;right:0;height:6px;background:var(--grad-cool);border-radius:28px 28px 0 0}
+.price-toggle{display:inline-flex;background:var(--cream-2);border-radius:999px;padding:4px;gap:2px;margin-bottom:1.1rem}
+.pt-btn{font-family:"Outfit";font-weight:600;font-size:.9rem;border:none;background:transparent;color:var(--muted);padding:.5rem 1rem;border-radius:999px;cursor:pointer;transition:background .18s,color .18s;display:inline-flex;align-items:center;gap:.45rem}
+.pt-btn.active{background:var(--paper);color:var(--text);box-shadow:var(--shadow-sm)}
+.pt-save{font-family:"Outfit";font-weight:700;font-size:.66rem;background:var(--grad-warm);color:#3a2400;padding:.14rem .45rem;border-radius:999px}
+.price-line{display:flex;align-items:baseline;gap:.3rem;justify-content:center}
+.price-amount{font-family:"Outfit";font-weight:800;font-size:3.2rem;line-height:1;color:var(--text)}
+.price-period{font-family:"Outfit";font-weight:600;font-size:1.15rem;color:var(--muted)}
+.price-note{display:block;font-size:.92rem;color:var(--muted);margin-top:.5rem}
+.pack-list{display:grid;grid-template-columns:1fr 1fr;gap:.65rem 1.1rem;margin:1.6rem 0;text-align:left}
+.pack-list li{list-style:none;display:flex;gap:.55rem;align-items:center;font-size:.94rem;font-weight:500}
+.pack-list .c{width:19px;height:19px;border-radius:6px;background:var(--paper);color:var(--indigo);display:flex;align-items:center;justify-content:center;flex:none;font-size:.7rem;font-weight:700}
+.spot-card .btn{width:100%;margin-top:.5rem}
+.spot-note{text-align:center;margin-top:1.1rem;font-size:.85rem;color:var(--muted-2)}
+
+/* ---------- STATEMENT editorial (oscuro) ---------- */
+.statement{background:var(--grad-ink);color:#fff;overflow:hidden}
+.statement::before{content:"";position:absolute;width:620px;height:620px;left:50%;top:-320px;transform:translateX(-50%);background:radial-gradient(circle,rgba(99,95,229,.30),transparent 60%);pointer-events:none}
+.statement .wrap{max-width:760px;text-align:center;position:relative;z-index:1}
+.statement .kicker{color:var(--violet)}
+.statement .lead{font-family:"Outfit";font-weight:600;font-size:clamp(1.25rem,2.5vw,1.7rem);line-height:1.4;color:#EAE7F5}
+.statement .highlight{margin-top:1.1rem;font-size:clamp(1.5rem,3vw,2.15rem);font-weight:800;font-family:"Outfit";color:#fff}
+.statement .highlight .hl{background:var(--grad-cool);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.opp-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:2.8rem;text-align:left}
+.opp-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.13);border-radius:16px;padding:22px 20px;transition:transform .2s,background .2s}
+.opp-card:hover{transform:translateY(-3px);background:rgba(255,255,255,.09)}
+.opp-card .oic{width:44px;height:44px;border-radius:12px;background:var(--grad-cool);display:flex;align-items:center;justify-content:center;margin-bottom:1rem;color:#fff}
+.opp-card .oic svg{width:22px;height:22px}
+.opp-card h4{font-family:"Outfit";font-size:1.02rem;font-weight:700;margin-bottom:.35rem;color:#fff}
+.opp-card p{color:#B7B2C9;font-size:.9rem;line-height:1.5}
+
+/* ---------- COMO (scroll horizontal) ---------- */
+.scroll-steps{background:var(--paper)}
+.steps-row{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 14px}
+.steps-row::-webkit-scrollbar{height:6px}
+.steps-row::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:99px}
+.step-card{flex:0 0 260px;scroll-snap-align:start;background:var(--cream-2);border:1px solid var(--line);border-radius:var(--r-card);padding:26px}
+.step-card .num{width:42px;height:42px;border-radius:13px;background:var(--paper);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:"Outfit";font-weight:800;font-size:1.05rem;color:var(--indigo);margin-bottom:1rem}
+.step-card h3{font-size:1.05rem;font-weight:700;margin-bottom:.45rem}
+.step-card p{color:var(--muted);font-size:.93rem}
+.como-note{margin-top:1.8rem;text-align:center;color:var(--muted);font-size:.95rem}
+.como-note strong{color:var(--text);font-weight:600}
+
+/* ---------- FUNCIONALIDADES (destacada + fila compacta) ---------- */
+.feat-lead-solo{background:var(--grad-ink);color:#fff;border-radius:28px;padding:40px;display:grid;grid-template-columns:1.15fr .85fr;gap:32px;align-items:center;margin-bottom:22px}
+.feat-lead-solo .fic{width:52px;height:52px;border-radius:15px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;margin-bottom:1.1rem;color:#fff}
+.feat-lead-solo .fic svg{width:26px;height:26px}
+.feat-lead-solo h3{font-size:1.5rem;font-weight:800;margin-bottom:.6rem}
+.feat-lead-solo p{color:#B7B2C9;font-size:1rem;max-width:42ch}
+.lead-stats{display:flex;flex-direction:column;gap:.8rem}
+.lead-stats .s{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:.9rem 1.1rem;font-family:"Outfit";font-weight:600;font-size:.95rem}
+.lead-stats .s b{display:block;font-size:1.3rem;font-weight:800;color:#fff}
+.lead-stats .s span{color:#B7B2C9;font-size:.82rem;font-weight:500}
+.feat-compact-row{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.feat-compact{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px 14px;text-align:center;transition:transform .2s,box-shadow .2s}
+.feat-compact:hover{transform:translateY(-3px);box-shadow:var(--shadow-sm)}
+.feat-compact .fic{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;margin:0 auto .7rem;color:#fff}
+.feat-compact .fic svg{width:19px;height:19px}
+.feat-compact h4{font-size:.86rem;font-weight:700;line-height:1.3}
+.ic-grad-1{background:var(--grad-cool)} .ic-grad-2{background:linear-gradient(135deg,#635FE5,#8ACAF2)}
+.ic-grad-warm{background:var(--grad-warm)} .ic-grad-3{background:linear-gradient(135deg,#C389FF,#635FE5)}
+.feat-ctas{display:flex;gap:.85rem;flex-wrap:wrap;justify-content:center;margin-top:2.2rem}
+
+/* ---------- CASOS (scroll horizontal) ---------- */
+.casos{background:var(--cream-2)}
+.casos-row{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 14px}
+.casos-row::-webkit-scrollbar{height:6px}
+.casos-row::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:99px}
+.case-card{flex:0 0 300px;scroll-snap-align:start;border-radius:var(--r-card);overflow:hidden;background:#fff;box-shadow:var(--shadow)}
+.case-card img{width:100%;height:210px;object-fit:cover;object-position:top center}
+.case-card .inner{padding:18px 20px 22px}
+.case-card h3{font-size:1.1rem;font-weight:800;margin-bottom:.35rem}
+.case-card p{color:var(--muted);font-size:.88rem}
+
+/* ---------- SETUP (wizard con mockups) ---------- */
+.wizard-bar{display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:center;gap:.5rem;margin:0 auto 56px;max-width:960px}
+.wizard-bar .wz{display:inline-flex;align-items:center;align-self:center;flex:0 0 auto;gap:.55rem;font-family:"Outfit";font-weight:600;font-size:.9rem;line-height:1;color:var(--text);background:var(--paper);border:1px solid var(--line);padding:.5rem 1.05rem .5rem .5rem;border-radius:999px;white-space:nowrap;box-shadow:var(--shadow-sm)}
+.wizard-bar .wz b{width:26px;height:26px;border-radius:50%;background:var(--grad-cool);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:800;flex:none}
+.wizard-bar .wz.wz-qr{color:#3a2400;background:var(--grad-warm);border-color:transparent;box-shadow:0 8px 22px rgba(255,144,82,.30)}
+.wizard-bar .wz.wz-qr b{background:rgba(0,0,0,.18);color:#3a2400}
+.wizard-bar .wz-sep{width:22px;height:2px;border-radius:2px;background:var(--line-2);flex:none}
+
+.setup-steps{display:flex;flex-direction:column;gap:30px;max-width:1000px;margin:0 auto}
+.sstep{display:grid;grid-template-columns:1fr 1.05fr;gap:44px;align-items:center}
+.sstep:nth-child(even) .sstep-txt{order:2}
+.sstep-tag{font-family:"Outfit";font-weight:700;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--indigo);display:inline-block;margin-bottom:.55rem}
+.sstep.final .sstep-tag{color:#b5710f}
+.sstep h3{font-size:1.32rem;font-weight:800;margin-bottom:.5rem;line-height:1.2}
+.sstep p{color:var(--muted);font-size:.98rem;max-width:42ch}
+
+.mock{background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.mock-chrome{display:flex;gap:6px;padding:11px 14px;background:var(--cream-2);border-bottom:1px solid var(--line)}
+.mock-chrome span{width:10px;height:10px;border-radius:50%;background:var(--line-2)}
+.mock-body{padding:20px}
+/* mini progreso dentro del mock */
+.mw{display:flex;flex-wrap:wrap;gap:.55rem;margin-bottom:16px;font-family:"Outfit";font-size:.68rem;font-weight:700;color:var(--muted-2)}
+.mw span{display:inline-flex;align-items:center;gap:.3rem}
+.mw i{width:16px;height:16px;border-radius:50%;background:var(--line);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:.6rem}
+.mw .on{color:var(--text)} .mw .on i{background:var(--ink)}
+/* campos falsos */
+.mrow{display:grid;gap:10px;margin-bottom:11px}
+.mrow.two{grid-template-columns:1fr 1fr}
+.fld label{display:block;font-family:"Outfit";font-weight:600;font-size:.7rem;color:var(--text);margin-bottom:4px}
+.fld .box{height:34px;border:1.5px solid var(--line);border-radius:9px;background:#fff;display:flex;align-items:center;padding:0 10px;font-size:.76rem;color:var(--muted-2)}
+.fld .box.filled{color:var(--text);border-color:var(--indigo);box-shadow:0 0 0 3px rgba(99,95,229,.12)}
+/* mapa */
+.mmap{position:relative;height:158px;border-radius:11px;overflow:hidden;border:1px solid var(--line);
+  background:repeating-linear-gradient(90deg,#e7ecf2 0 34px,#eef2f7 34px 40px),repeating-linear-gradient(0deg,transparent 0 46px,rgba(255,255,255,.6) 46px 52px);background-color:#e7ecf2}
+.mmap .street{position:absolute;background:#fff}
+.mmap .s1{top:44%;left:0;right:0;height:12px;transform:rotate(-8deg)}
+.mmap .s2{top:0;bottom:0;left:38%;width:12px;transform:rotate(6deg)}
+.mmap .bld{position:absolute;left:44%;top:40%;width:56px;height:34px;background:rgba(99,95,229,.55);border:2px solid var(--indigo);border-radius:4px;clip-path:polygon(0 22%,74% 0,100% 60%,58% 100%,0 88%)}
+.mmap .pin{position:absolute;left:52%;top:30%;font-size:1.2rem;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+.msearch{display:flex;gap:8px;margin-bottom:12px}
+.msearch .box{flex:1;height:34px;border:1.5px solid var(--line);border-radius:9px;background:#fff;display:flex;align-items:center;padding:0 10px;font-size:.76rem;color:var(--muted-2)}
+.msearch .go{background:var(--ink);color:#fff;border-radius:9px;padding:0 15px;display:flex;align-items:center;font-family:"Outfit";font-weight:600;font-size:.78rem}
+.mok{margin-top:11px;font-size:.8rem;font-weight:600;color:#1a7f37;display:flex;gap:.4rem;align-items:center}
+/* vista previa dominio */
+.dprev{background:var(--cream-2);border-radius:12px;padding:12px}
+.dhead{background:#fff;border-radius:10px;padding:13px 14px;display:flex;justify-content:space-between;align-items:center;box-shadow:var(--shadow-sm);margin-bottom:11px}
+.dhead b{display:block;font-family:"Outfit";color:var(--indigo);font-size:1.15rem;line-height:1}
+.dhead small{color:var(--muted);font-size:.76rem}
+.dhead .emo{width:66px;height:40px;border-radius:9px;background:#fff;border:1px solid var(--line-2);display:flex;align-items:center;justify-content:center;font-size:1.05rem;gap:2px}
+.dnoti{background:#fff;border-radius:10px;padding:11px 13px;display:flex;gap:.6rem;align-items:center;box-shadow:var(--shadow-sm)}
+.dnoti .bell{width:30px;height:30px;border-radius:50%;background:var(--cream-2);display:flex;align-items:center;justify-content:center;font-size:.95rem;flex:none}
+.dnoti .t b{font-family:"Outfit";font-size:.82rem} .dnoti .t span{display:block;color:var(--muted);font-size:.72rem}
+/* resumen de pedido */
+.osum .orow{display:flex;justify-content:space-between;gap:1rem;padding:.5rem 0;border-bottom:1px solid var(--line);font-size:.82rem;color:var(--muted)}
+.osum .orow b{font-family:"Outfit";font-weight:700;color:var(--text)}
+.opay{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+.opay .amt{font-family:"Outfit";font-weight:800;font-size:1.7rem;color:var(--text);line-height:1}
+.opay .amt small{font-size:.85rem;font-weight:600;color:var(--muted)}
+.opay .stripe{font-family:"Outfit";font-weight:600;font-size:.72rem;background:rgba(99,95,229,.1);color:var(--indigo);padding:.4rem .7rem;border-radius:8px}
+.ostrip{margin-top:11px;font-size:.72rem;color:var(--muted-2);text-align:center}
+/* poster QR */
+.qrposter{background:var(--grad-ink);border-radius:12px;padding:22px 18px;text-align:center;color:#fff}
+.qrposter .qp-k{font-family:"Outfit";font-weight:700;font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.qrposter h4{font-size:1.05rem;font-weight:800;margin:.35rem 0 .9rem;color:#fff}
+.qr{width:108px;height:108px;margin:0 auto;background:#fff;border-radius:12px;padding:9px}
+.qr svg{width:100%;height:100%;display:block}
+.qrposter .scan{font-family:"Outfit";font-weight:600;font-size:.8rem;color:rgba(255,255,255,.8);margin-top:.7rem}
+.qplaces{display:flex;gap:.4rem;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.qplaces span{font-size:.72rem;font-weight:600;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);padding:.28rem .6rem;border-radius:999px}
+.setup-foot{text-align:center;margin-top:44px}
+.setup-foot .btn{margin-bottom:.6rem}
+.setup-foot p{color:var(--muted);font-size:.9rem}
+
+/* ---------- FAQ ---------- */
+.faq-wrap{max-width:760px;margin:0 auto}
+.faq-item{background:var(--paper);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden;transition:box-shadow .2s}
+.faq-item[open]{box-shadow:var(--shadow)}
+.faq-item summary{list-style:none;cursor:pointer;padding:1.1rem 1.3rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;font-family:"Outfit";font-weight:600;font-size:1.02rem}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item .plus{width:24px;height:24px;flex:none;position:relative;color:var(--indigo)}
+.faq-item .plus::before,.faq-item .plus::after{content:"";position:absolute;background:currentColor;border-radius:2px;transition:transform .25s}
+.faq-item .plus::before{top:11px;left:3px;right:3px;height:2px}
+.faq-item .plus::after{left:11px;top:3px;bottom:3px;width:2px}
+.faq-item[open] .plus::after{transform:scaleY(0)}
+.faq-item .ans{padding:0 1.3rem 1.2rem;color:var(--muted);font-size:.96rem}
+
+/* ---------- CTA FINAL (foto a sangre) ---------- */
+.cta-photo{position:relative;color:#fff;overflow:hidden}
+.cta-photo .bg{position:absolute;inset:0;z-index:0}
+.cta-photo .bg img{width:100%;height:100%;object-fit:cover;object-position:center 35%}
+.cta-photo .overlay{position:absolute;inset:0;z-index:1;background:linear-gradient(100deg,rgba(0,1,34,.92) 0%,rgba(0,1,34,.68) 46%,rgba(0,1,34,.3) 100%)}
+.cta-photo .wrap{position:relative;z-index:2;padding:92px 24px}
+.cierre-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.cta-photo h2{font-size:clamp(2rem,4vw,2.7rem);font-weight:800;margin-bottom:1.05rem;max-width:14ch}
+.cta-photo h2 .hl{background:var(--grad-cool);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.cta-photo p.lede{color:rgba(255,255,255,.85);font-size:1.08rem;max-width:42ch;margin-bottom:1.5rem}
+.cierre-actions{display:flex;flex-wrap:wrap;gap:.8rem;margin-bottom:1.5rem}
+.cierre-bullets{list-style:none;display:flex;flex-direction:column;gap:.65rem;color:rgba(255,255,255,.85)}
+.cierre-bullets li{display:flex;gap:.6rem;align-items:center}
+.cierre-bullets .ic{color:var(--gold)}
+.form-card{background:var(--paper);color:var(--text);border-radius:24px;padding:32px;box-shadow:var(--shadow-lg)}
+.form-card h3{font-size:1.25rem;font-weight:800;margin-bottom:.3rem}
+.form-card .fdesc{color:var(--muted);font-size:.94rem;margin-bottom:1.3rem}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{display:flex;flex-direction:column;gap:.35rem}
+.field.full{grid-column:1 / -1}
+.field label{font-family:"Outfit";font-weight:600;font-size:.85rem;color:var(--text)}
+.field label .opt{color:var(--muted-2);font-weight:400}
+.field input,.field select,.field textarea{font-family:"DM Sans",sans-serif;font-size:.98rem;padding:.75rem .9rem;border:1.5px solid var(--line);border-radius:var(--r-input);background:#fff;color:var(--text);transition:border-color .15s,box-shadow .15s;width:100%}
+.field textarea{resize:vertical;min-height:80px}
+.field input::placeholder,.field textarea::placeholder{color:var(--muted-2)}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--indigo);box-shadow:0 0 0 4px rgba(99,95,229,.14)}
+.form-card .btn-primary{width:100%;margin-top:.4rem}
+.form-note{font-size:.8rem;color:var(--muted-2);margin-top:.85rem;text-align:center}
+.form-success{display:none;text-align:center;padding:2rem 1rem}
+.form-success .tick{width:60px;height:60px;border-radius:50%;background:var(--grad-cool);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.7rem;margin:0 auto 1rem}
+.form-success h3{font-size:1.3rem;margin-bottom:.4rem}
+.form-success p{color:var(--muted)}
+
+/* ---------- FOOTER ---------- */
+footer{background:var(--ink);color:#9a93b6;padding:36px 0;border-top:1px solid rgba(255,255,255,.07)}
+.foot-inner{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+.foot-inner img{height:28px}
+.foot-links{display:flex;gap:1.5rem;font-size:.88rem}
+.foot-links a:hover{color:#fff}
+.foot-copy{font-size:.83rem}
+
+/* ---------- modal + toast ---------- */
+.modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:24px}
+.modal[hidden]{display:none}
+.modal-backdrop{position:absolute;inset:0;background:rgba(0,1,34,.72);backdrop-filter:blur(4px)}
+.modal-box{position:relative;width:min(900px,100%);background:var(--ink-2);border-radius:20px;overflow:hidden;box-shadow:var(--shadow-lg)}
+.modal-close{position:absolute;top:-52px;right:0;z-index:3;width:44px;height:44px;border-radius:50%;border:none;background:rgba(255,255,255,.92);color:#1a1a2e;font-size:1.5rem;cursor:pointer;line-height:1;display:flex;align-items:center;justify-content:center;transition:background .15s,transform .15s;box-shadow:0 2px 12px rgba(0,0,0,.3)}
+.modal-close:hover{background:#fff;transform:scale(1.08)}
+.modal-video{position:relative;width:100%;aspect-ratio:16/9;background:#000}
+.modal-video iframe,.modal-video video{position:absolute;inset:0;width:100%;height:100%;border:0}
+.modal-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;color:#fff;text-align:center;padding:24px;background:var(--grad-ink)}
+.modal-placeholder .pic{width:70px;height:70px;border-radius:50%;background:var(--grad-cool);display:flex;align-items:center;justify-content:center;font-size:1.6rem}
+.modal-placeholder p{color:#cfc9e0;max-width:36ch}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);z-index:120;background:var(--ink);color:#fff;padding:.9rem 1.3rem;border-radius:14px;font-family:"Outfit";font-weight:600;font-size:.95rem;box-shadow:var(--shadow-lg);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;border:1px solid rgba(255,255,255,.12)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---------- reveal ---------- */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .6s cubic-bezier(.16,1,.3,1),transform .6s cubic-bezier(.16,1,.3,1)}
+.reveal.in{opacity:1;transform:none}
+.reveal.d1{transition-delay:.08s}.reveal.d2{transition-delay:.16s}.reveal.d3{transition-delay:.24s}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+
+/* ---------- responsive ---------- */
+@media(max-width:980px){
+  .feat-lead-solo{grid-template-columns:1fr}
+  .feat-compact-row{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:860px){
+  .section-pad{padding:60px 0}
+  .hero-photo{min-height:86vh}
+  .hero-photo .wrap{padding:130px 20px 70px}
+  .cierre-grid{grid-template-columns:1fr;gap:36px}
+  .shead{margin-bottom:36px}
+  .fgrid{grid-template-columns:1fr}
+  .sstep{grid-template-columns:1fr;gap:20px}
+  .sstep:nth-child(even) .sstep-txt{order:0}
+  .precio-grid{grid-template-columns:1fr;gap:36px}
+  .app-phone{order:2;margin:0 auto}
+  .opp-cards{grid-template-columns:1fr;gap:12px;max-width:440px;margin-left:auto;margin-right:auto}
+  .wizard-bar .wz-sep{display:none}
+  .wizard-bar{gap:.45rem}
+}
+@media(max-width:560px){
+  .wrap{padding:0 18px}
+  .pack-list{grid-template-columns:1fr}
+  .feat-compact-row{grid-template-columns:repeat(2,1fr)}
+  .hero-actions .btn,.cierre-actions .btn{flex:1}
+  .spot-card{padding:32px 22px}
+}
+</style>
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KG39HR5C" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+
+<!-- ===================== NAV ===================== -->
+<header class="nav" id="siteNav">
+  <div class="wrap nav-inner">
+    <a href="#" class="brand" aria-label="Placenet">
+      <img class="white" src="img/placenet-logo-white.png" alt="Placenet" />
+      <img class="dark" src="img/placenet-logo.png" alt="Placenet" />
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="#precio">Precio</a>
+      <a href="#oportunidad">Por qué</a>
+      <a href="#como">Cómo funciona</a>
+      <a href="#funcionalidades">Funcionalidades</a>
+      <a href="#casos">Casos de uso</a>
+      <a href="#faq">FAQ</a>
+      <a href="#" class="btn btn-primary nav-menu-cta" data-checkout>Activar mi local</a>
+    </nav>
+    <div class="nav-cta" style="display:flex;align-items:center;gap:.6rem">
+      <a href="#" class="btn btn-primary" data-checkout>Activar mi local</a>
+      <button class="nav-toggle" id="navToggle" aria-label="Menú"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<!-- ===================== HERO ===================== -->
+<section class="hero-photo">
+  <div class="bg"><img src="img/caso-discoteca.jpg" alt="Pista de baile de una discoteca llena de gente" /></div>
+  <div class="overlay"></div>
+  <div class="wrap">
+    <div class="hero-inner reveal in">
+      <span class="eyebrow-pill">Para discotecas, bares musicales y locales de ocio</span>
+      <h1>Tu local puede tener su propia <span class="accent">app de citas</span>.</h1>
+      <p class="sub">Si en tu local pudieran conocer gente directamente desde su móvil, tus clientes volverían más. Actívalo en 5 minutos y pruébalo con Placenet.</p>
+      <div class="hero-price">
+        <span class="amt">25€<small>/mes</small></span>
+        <span class="cap">Sin permanencia</span>
+      </div>
+      <div class="hero-actions">
+        <a href="#" class="btn btn-primary btn-lg" data-checkout>Activar mi local</a>
+        <button class="btn btn-ghost btn-lg" data-video><span class="play"></span>Ver cómo funciona</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== STRIP ===================== -->
+<section class="strip">
+  <div class="wrap strip-inner">
+    <span class="strip-item"><span class="dot"></span>Configuración online en 5 minutos</span>
+    <span class="strip-item"><span class="dot"></span>Sin desarrollos ni integraciones</span>
+    <span class="strip-item"><span class="dot"></span>Pago seguro con Stripe</span>
+  </div>
+</section>
+
+<!-- ===================== PRECIO ===================== -->
+<section id="precio" class="precio-spot section-pad">
+  <div class="wrap">
+    <div class="shead center reveal"><span class="kicker">Precio</span><h2>La parte más social de tu local por 25 €/mes.</h2><p>Todo lo necesario para activar el espacio digital de tu local, desde el primer día.</p></div>
+    <div class="precio-grid">
+    <div class="app-phone reveal">
+      <div class="screen"><img src="img/hero-mockup.jpg" alt="Ejemplo del espacio Placenet de un local: bienvenida, próximos eventos, promoción destacada y comunidades para conocer gente" loading="lazy" /></div>
+    </div>
+    <div class="spot-card reveal d1">
+      <div class="center">
+        <div class="price-toggle"><button type="button" class="pt-btn active" data-plan="mes">Mensual</button><button type="button" class="pt-btn" data-plan="ano">Anual <span class="pt-save">1 mes gratis</span></button></div>
+        <div class="price-line"><span class="price-amount" id="priceAmount">25€</span><span class="price-period" id="pricePeriod">/mes</span></div>
+        <span class="price-note" id="priceNote">Sin permanencia. Cancela cuando quieras.</span>
+      </div>
+      <ul class="pack-list">
+        <li><span class="c">✓</span>Dominio digital propio</li><li><span class="c">✓</span>Plantilla con tu logo</li>
+        <li><span class="c">✓</span>Chat grupal entre presentes</li><li><span class="c">✓</span>Salas privadas por etiquetas</li>
+        <li><span class="c">✓</span>Chat con el local</li><li><span class="c">✓</span>Tablón digital y publicaciones</li>
+        <li><span class="c">✓</span>Promociones y eventos</li><li><span class="c">✓</span>Reseñas y redes sociales</li>
+      </ul>
+      <a href="#" class="btn btn-primary btn-lg" data-checkout>Activar mi local</a>
+      <p class="spot-note">Configuración inmediata · Sin desarrollos</p>
+    </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== SETUP ===================== -->
+<section id="setup" class="setup2 section-pad" style="background:var(--cream-2)">
+  <div class="wrap">
+    <div class="shead center reveal"><span class="kicker">Puesta en marcha</span><h2>Actívalo en tu local en 5 minutos.</h2><p>Cuatro pasos online desde tu ordenador y una última acción física. Sin desarrollos, sin integraciones y sin llamadas.</p></div>
+
+    <div class="wizard-bar reveal">
+      <span class="wz"><b>1</b>Datos</span>
+      <span class="wz-sep"></span>
+      <span class="wz"><b>2</b>Ubicación</span>
+      <span class="wz-sep"></span>
+      <span class="wz"><b>3</b>Personalización</span>
+      <span class="wz-sep"></span>
+      <span class="wz"><b>4</b>Pago</span>
+      <span class="wz-sep"></span>
+      <span class="wz wz-qr"><b>5</b>QR en tu local</span>
+    </div>
+
+    <div class="setup-steps">
+      <!-- Paso 1 -->
+      <article class="sstep reveal">
+        <div class="sstep-txt">
+          <span class="sstep-tag">Paso 1 · Datos</span>
+          <h3>Añade tus datos y crea tu contraseña</h3>
+          <p>Email, teléfono y nombre del titular. En un minuto tienes tu cuenta de Placenet Live lista para empezar.</p>
+        </div>
+        <div class="sstep-mock">
+          <div class="mock">
+            <div class="mock-chrome"><span></span><span></span><span></span></div>
+            <div class="mock-body">
+              <div class="mw"><span class="on"><i>1</i>Datos</span><span><i>2</i>Ubicación</span><span><i>3</i>Personalización</span><span><i>4</i>Pago</span></div>
+              <div class="mrow"><div class="fld"><label>Email</label><div class="box filled">hola@milocal.com</div></div></div>
+              <div class="mrow two"><div class="fld"><label>Nombre</label><div class="box filled">María</div></div><div class="fld"><label>Apellido</label><div class="box">Apellido</div></div></div>
+              <div class="mrow two"><div class="fld"><label>Contraseña</label><div class="box">••••••••</div></div><div class="fld"><label>Teléfono</label><div class="box">+34 600 000 000</div></div></div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Paso 2 -->
+      <article class="sstep reveal">
+        <div class="sstep-txt">
+          <span class="sstep-tag">Paso 2 · Ubicación</span>
+          <h3>Marca la ubicación de tu local</h3>
+          <p>Busca la dirección y haz clic en tu edificio: Placenet traza su contorno por ti y lo deja listo en el mapa.</p>
+        </div>
+        <div class="sstep-mock">
+          <div class="mock">
+            <div class="mock-chrome"><span></span><span></span><span></span></div>
+            <div class="mock-body">
+              <div class="msearch"><div class="box">Plaça de Catalunya 9, Barcelona</div><span class="go">Buscar</span></div>
+              <div class="mmap"><span class="street s1"></span><span class="street s2"></span><span class="bld"></span><span class="pin">📍</span></div>
+              <div class="mok">✅ Edificio seleccionado</div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Paso 3 -->
+      <article class="sstep reveal">
+        <div class="sstep-txt">
+          <span class="sstep-tag">Paso 3 · Personalización</span>
+          <h3>Configura el espacio de tu local</h3>
+          <p>Pon el nombre, sube tu logo y escribe el mensaje de bienvenida. Ves el resultado al instante en la vista previa.</p>
+        </div>
+        <div class="sstep-mock">
+          <div class="mock">
+            <div class="mock-chrome"><span></span><span></span><span></span></div>
+            <div class="mock-body">
+              <div class="dprev">
+                <div class="dhead"><div><b>Neon Voices Karaoke</b><small>¡Bienvenido/a!</small></div><div class="emo">🎤 🎶</div></div>
+                <div class="dnoti"><div class="bell">🔔</div><div class="t"><b>Happy Hour</b><span>De 18:00 a 22:00 · Ejemplo de notificación</span></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Paso 4 -->
+      <article class="sstep reveal">
+        <div class="sstep-txt">
+          <span class="sstep-tag">Paso 4 · Pago</span>
+          <h3>Confirma y activa por 25 €/mes</h3>
+          <p>Revisa tu pedido y paga de forma segura con Stripe. Sin permanencia: puedes cancelar cuando quieras.</p>
+        </div>
+        <div class="sstep-mock">
+          <div class="mock">
+            <div class="mock-chrome"><span></span><span></span><span></span></div>
+            <div class="mock-body osum">
+              <div class="orow"><span>Plan</span><b>Placenet Live</b></div>
+              <div class="orow"><span>Negocio</span><b>Neon Voices Karaoke</b></div>
+              <div class="orow"><span>Titular</span><b>María García</b></div>
+              <div class="orow"><span>Fecha de inicio</span><b>Hoy</b></div>
+              <div class="opay"><span class="amt">25€<small> /mes</small></span><span class="stripe">Pagar con Stripe</span></div>
+              <p class="ostrip">Procesado por Stripe · No guardamos los datos de tu tarjeta</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Paso 5 -->
+      <article class="sstep final reveal">
+        <div class="sstep-txt">
+          <span class="sstep-tag">Paso 5 · En tu local</span>
+          <h3>Imprime tus plantillas QR y colócalas</h3>
+          <p>Descarga las plantillas listas para imprimir y ponlas en la entrada, la barra, las mesas y los baños. Así avisas a los asistentes de esta nueva herramienta disponible en tu local.</p>
+        </div>
+        <div class="sstep-mock">
+          <div class="mock">
+            <div class="mock-chrome"><span></span><span></span><span></span></div>
+            <div class="mock-body">
+              <div class="qrposter">
+                <span class="qp-k">Conoce gente en</span>
+                <h4>Neon Voices Karaoke</h4>
+                <div class="qr">
+                  <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="#000122" aria-hidden="true">
+                    <path d="M6 6h26v26H6z"/><rect x="11" y="11" width="16" height="16" fill="#fff"/><rect x="15" y="15" width="8" height="8"/>
+                    <path d="M68 6h26v26H68z"/><rect x="73" y="11" width="16" height="16" fill="#fff"/><rect x="77" y="15" width="8" height="8"/>
+                    <path d="M6 68h26v26H6z"/><rect x="11" y="73" width="16" height="16" fill="#fff"/><rect x="15" y="77" width="8" height="8"/>
+                    <rect x="40" y="8" width="6" height="6"/><rect x="52" y="8" width="6" height="6"/><rect x="46" y="14" width="6" height="6"/><rect x="58" y="14" width="6" height="6"/>
+                    <rect x="8" y="40" width="6" height="6"/><rect x="20" y="40" width="6" height="6"/><rect x="14" y="46" width="6" height="6"/><rect x="26" y="52" width="6" height="6"/>
+                    <rect x="40" y="40" width="6" height="6"/><rect x="52" y="46" width="6" height="6"/><rect x="46" y="52" width="6" height="6"/><rect x="58" y="40" width="6" height="6"/><rect x="64" y="52" width="6" height="6"/>
+                    <rect x="40" y="64" width="6" height="6"/><rect x="52" y="70" width="6" height="6"/><rect x="46" y="82" width="6" height="6"/><rect x="58" y="88" width="6" height="6"/>
+                    <rect x="72" y="40" width="6" height="6"/><rect x="84" y="46" width="6" height="6"/><rect x="88" y="40" width="6" height="6"/><rect x="72" y="58" width="6" height="6"/>
+                    <rect x="72" y="72" width="6" height="6"/><rect x="84" y="72" width="6" height="6"/><rect x="78" y="82" width="6" height="6"/><rect x="88" y="88" width="6" height="6"/><rect x="72" y="88" width="6" height="6"/>
+                  </svg>
+                </div>
+                <div class="scan">Escanéame y entra al chat del local</div>
+                <div class="qplaces"><span>Entrada</span><span>Barra</span><span>Mesas</span><span>Baños</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <div class="setup-foot reveal">
+      <a href="#" class="btn btn-primary btn-lg" data-checkout>Empezar el setup</a>
+      <p>Configuración online · Sin desarrollos · Sin permanencia</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== LA OPORTUNIDAD (statement) ===================== -->
+<section id="oportunidad" class="statement section-pad">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="kicker">La oportunidad</span>
+      <p class="lead">Cada noche tu local reúne a gente con ganas de hablar y conocer a alguien. Dales la forma de hacerlo y no dudarán en volver.</p>
+      <p class="highlight">Placenet convierte tu local en <span class="hl">ese punto de conexión.</span></p>
+    </div>
+    <div class="opp-cards">
+      <div class="opp-card reveal">
+        <div class="oic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9.5h8M8 13h5"/></svg></div>
+        <h4>Chat sin dar tus datos</h4>
+        <p>Hablan entre ellos dentro de la app, sin compartir teléfono ni redes.</p>
+      </div>
+      <div class="opp-card reveal d1">
+        <div class="oic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg></div>
+        <h4>Sin descargar nada</h4>
+        <p>Escanean un QR y entran al instante desde el móvil. La app es opcional.</p>
+      </div>
+      <div class="opp-card reveal d2">
+        <div class="oic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l16-6v14L3 13z"/><path d="M3 11v2M8 12.5V18a2 2 0 0 0 2 2h1"/></svg></div>
+        <h4>Tu canal propio</h4>
+        <p>Lanzas promociones y eventos directos a quien ya está dentro.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== COMO (scroll horizontal) ===================== -->
+<section id="como" class="scroll-steps section-pad">
+  <div class="wrap">
+    <div class="shead center reveal"><h2>Entrar, ver quién está y empezar a hablar.</h2><p>Así viven tus clientes el espacio social de tu local.</p></div>
+    <div class="steps-row">
+      <div class="step-card reveal"><div class="num">1</div><h3>Escanean el QR</h3><p>Encuentran las plantillas Placenet en la entrada, la barra, las mesas o los baños.</p></div>
+      <div class="step-card reveal d1"><div class="num">2</div><h3>Acceden desde el móvil</h3><p>Entran en el espacio personalizado de tu local sin necesidad de descargar una app.</p></div>
+      <div class="step-card reveal d2"><div class="num">3</div><h3>Conocen e interactúan</h3><p>Participan en el chat general y en salas privadas por etiquetas, sin compartir sus datos.</p></div>
+      <div class="step-card reveal d3"><div class="num">4</div><h3>Descubren lo que propone el local</h3><p>Ven promociones, avisos, próximos eventos y publicaciones del perfil oficial.</p></div>
+    </div>
+    <p class="como-note reveal">La descarga de la app es <strong>opcional</strong> y permite recibir notificaciones cuando haya nuevas interacciones.</p>
+  </div>
+</section>
+
+<!-- ===================== FUNCIONALIDADES ===================== -->
+<section id="funcionalidades" class="section-pad" style="background:var(--cream-2)">
+  <div class="wrap">
+    <div class="shead center reveal"><span class="kicker">Funcionalidades</span><h2>La experiencia social es el gancho. El canal para tu local es el valor.</h2></div>
+    <div class="feat-lead-solo reveal">
+      <div>
+        <div class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9.5h8M8 13h5"/></svg></div>
+        <h3>Chat grupal y salas privadas por etiquetas</h3>
+        <p>Las personas presentes hablan entre ellas sin intercambiar datos de contacto, en un chat general o en salas privadas por intereses.</p>
+      </div>
+      <div class="lead-stats">
+        <div class="s"><b>1</b><span>chat general por local</span></div>
+        <div class="s"><b>2</b><span>salas privadas por etiquetas</span></div>
+        <div class="s"><b>0</b><span>datos de contacto compartidos</span></div>
+      </div>
+    </div>
+    <div class="feat-compact-row">
+      <div class="feat-compact reveal"><div class="fic ic-grad-warm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></div><h4>Chat con el local</h4></div>
+      <div class="feat-compact reveal d1"><div class="fic ic-grad-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></div><h4>Perfil oficial</h4></div>
+      <div class="feat-compact reveal d2"><div class="fic ic-grad-3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></div><h4>Promos en directo</h4></div>
+      <div class="feat-compact reveal d3"><div class="fic ic-grad-2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 9h16M8 3v4M16 3v4"/></svg></div><h4>Próximos eventos</h4></div>
+      <div class="feat-compact reveal"><div class="fic ic-grad-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="18" cy="18" r="2.4"/><path d="M8.1 10.9l7.8-3.7M8.1 13.1l7.8 3.7"/></svg></div><h4>Tablón y reseñas</h4></div>
+    </div>
+    <div class="feat-ctas reveal">
+      <a href="#" class="btn btn-primary btn-lg js-checkout">Activar mi local</a>
+      <button class="btn btn-video btn-lg js-video"><span class="play"></span>Ver cómo funciona</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CASOS (scroll horizontal) ===================== -->
+<section id="casos" class="casos section-pad">
+  <div class="wrap">
+    <div class="shead center reveal"><span class="kicker">Casos de uso</span><h2>Una experiencia social adaptada a cada tipo de local.</h2></div>
+    <div class="casos-row">
+      <article class="case-card reveal"><img src="img/caso-discoteca.jpg" alt="Discoteca con pista de baile llena" loading="lazy" /><div class="inner"><h3>Discotecas y salas de fiesta</h3><p>Chat entre asistentes, salas por etiquetas y promociones por franja horaria.</p></div></article>
+      <article class="case-card reveal d1"><img src="img/caso-bar-musical.jpg" alt="Bar con música en directo" loading="lazy" style="object-position:center 30%" /><div class="inner"><h3>Bares musicales y salas de conciertos</h3><p>Conversación alrededor de la actuación y promociones de bebidas.</p></div></article>
+      <article class="case-card reveal d2"><img src="img/ambiente.png" alt="Grupo de amigos en un bar social" loading="lazy" /><div class="inner"><h3>Bares sociales y afterworks</h3><p>Una forma sencilla de romper el hielo y proponer actividades.</p></div></article>
+      <article class="case-card reveal d3"><img src="img/caso-actividades.jpg" alt="Local celebrando un evento privado" loading="lazy" /><div class="inner"><h3>Locales de eventos y celebraciones</h3><p>Un espacio privado para que los invitados se conozcan.</p></div></article>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== FAQ ===================== -->
+<section id="faq" class="faq section-pad">
+  <div class="wrap">
+    <div class="shead center reveal"><span class="kicker">Preguntas frecuentes</span><h2>Resolvemos las dudas más habituales.</h2></div>
+    <div class="faq-wrap">
+      <details class="faq-item reveal"><summary>¿Placenet es solo una app de citas?<span class="plus"></span></summary><div class="ans">No. "La app de citas de tu local" resume su parte más social: permite que las personas presentes se conozcan y hablen. Además, el local dispone de un canal propio para publicar promociones, comunicar eventos, lanzar avisos y conversar con los asistentes.</div></details>
+      <details class="faq-item reveal"><summary>¿Mis clientes tienen que descargar una app?<span class="plus"></span></summary><div class="ans">No. Pueden escanear el QR y acceder directamente desde el navegador. La app es opcional y permite recibir notificaciones de nuevas interacciones.</div></details>
+      <details class="faq-item reveal"><summary>¿Tienen que compartir su teléfono o correo electrónico?<span class="plus"></span></summary><div class="ans">No. Las personas pueden interactuar dentro de Placenet sin intercambiar sus datos de contacto.</div></details>
+      <details class="faq-item reveal"><summary>¿Quién puede acceder al espacio del local?<span class="plus"></span></summary><div class="ans">Las personas presentes acceden mediante los códigos QR colocados en el establecimiento y participan en el espacio digital personalizado del local.</div></details>
+      <details class="faq-item reveal"><summary>¿Puedo publicar promociones y eventos?<span class="plus"></span></summary><div class="ans">Sí. El equipo puede publicar promociones, avisos, próximos eventos, imágenes y contenidos desde el perfil oficial del local.</div></details>
+      <details class="faq-item reveal"><summary>¿Cuánto se tarda en configurarlo?<span class="plus"></span></summary><div class="ans">El setup online se completa en cuatro pasos y está diseñado para realizarse en unos cinco minutos. Después solo tienes que descargar, imprimir y colocar las plantillas QR.</div></details>
+      <details class="faq-item reveal"><summary>¿Tiene permanencia?<span class="plus"></span></summary><div class="ans">No. El plan mensual cuesta 25 € y puedes cancelarlo cuando quieras. El plan anual incluye un mes gratis.</div></details>
+      <details class="faq-item reveal"><summary>¿Sirve para un local pequeño?<span class="plus"></span></summary><div class="ans">Sí. Puede utilizarse en locales independientes y también en grupos con varias ubicaciones.</div></details>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CTA FINAL ===================== -->
+<section id="cta" class="cta-photo">
+  <div class="bg"><img src="img/caso-bar-musical.jpg" alt="Bar musical de noche con público" /></div>
+  <div class="overlay"></div>
+  <div class="wrap cierre-grid">
+    <div class="reveal">
+      <h2>La próxima conversación puede <span class="hl">empezar en tu local.</span></h2>
+      <p class="lede">Activa una experiencia diferente para tus clientes y un nuevo canal para tu negocio. Chat entre asistentes, promociones y eventos por 25 €/mes.</p>
+      <div class="cierre-actions">
+        <a href="#" class="btn btn-primary btn-lg" data-checkout>Activar mi local</a>
+        <a href="#hablar" class="btn btn-ghost btn-lg js-talk">Hablar con Placenet</a>
+      </div>
+      <ul class="cierre-bullets">
+        <li><span class="ic">✓</span> Sin permanencia · Configuración online en 5 minutos</li>
+        <li><span class="ic">✓</span> Chat, promociones y eventos en un mismo espacio</li>
+        <li><span class="ic">✓</span> 25 €/mes</li>
+      </ul>
+    </div>
+    <div class="form-card reveal d1" id="hablar">
+      <form id="demoForm" novalidate>
+        <input type="hidden" name="campana" value="app-social-live-v2" />
+        <h3>¿Tienes dudas? Habla con nosotros</h3>
+        <p class="fdesc">Escríbenos y el equipo de Placenet te resuelve cualquier duda.</p>
+        <div class="fgrid">
+          <div class="field"><label for="nombre">Nombre</label><input id="nombre" name="nombre" type="text" required placeholder="Tu nombre" /></div>
+          <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" required placeholder="tucorreo@ejemplo.com" /></div>
+          <div class="field"><label for="telefono">Teléfono</label><input id="telefono" name="telefono" type="tel" placeholder="600 123 456" /></div>
+          <div class="field"><label for="local">Nombre del local</label><input id="local" name="local" type="text" required placeholder="Nombre de tu local" /></div>
+          <div class="field full"><label for="tipo">Tipo de local</label>
+            <select id="tipo" name="tipo" required><option value="" selected disabled>Selecciona una opción</option><option>Discoteca</option><option>Bar musical</option><option>Bar social</option><option>Sala de eventos</option><option>Otro</option></select>
+          </div>
+          <div class="field full"><label for="mensaje">Mensaje <span class="opt">(opcional)</span></label><textarea id="mensaje" name="mensaje" placeholder="Cuéntanos qué te gustaría conseguir con Placenet"></textarea></div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg">Cuéntanos tus dudas</button>
+        <p class="form-note">Te responderemos en menos de 24h laborables. Sin compromiso.</p>
+      </form>
+      <div class="form-success" id="formSuccess"><div class="tick">✓</div><h3>¡Solicitud recibida!</h3><p>Gracias por tu interés. El equipo de Placenet te contactará muy pronto.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== FOOTER ===================== -->
+<footer>
+  <div class="wrap foot-inner">
+    <a href="#" class="brand"><img src="img/placenet-logo-white.png" alt="Placenet" /></a>
+    <nav class="foot-links"><a href="#funcionalidades">Funcionalidades</a><a href="#casos">Casos de uso</a><a href="https://placenet.app" target="_blank" rel="noopener">placenet.app</a><a href="#" data-checkout>Activar mi local</a></nav>
+    <span class="foot-copy">© 2026 Placenet · La app social de tu local</span>
+  </div>
+</footer>
+
+<!-- ===================== VIDEO MODAL ===================== -->
+<div class="modal" id="videoModal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-box">
+    <button class="modal-close" data-close aria-label="Cerrar">×</button>
+    <div class="modal-video" id="modalVideo"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const CHECKOUT_URL = "";
+const VIDEO_URL    = "https://www.youtube.com/watch?v=4RS7KSnZxl8";
+
+/* nav solid on scroll + mobile toggle */
+const siteNav=document.getElementById('siteNav');
+function syncNav(){ if(window.scrollY>40){siteNav.classList.add('solid');}else{siteNav.classList.remove('solid');} }
+syncNav();
+window.addEventListener('scroll',syncNav,{passive:true});
+const toggle=document.getElementById('navToggle'), links=document.getElementById('navLinks');
+toggle.addEventListener('click',()=>{links.classList.toggle('open');siteNav.classList.add('solid');});
+links.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>links.classList.remove('open')));
+
+/* scroll reveal */
+const reduce=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+if(!reduce){
+  const io=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}})},{threshold:0.12,rootMargin:'0px 0px -8% 0px'});
+  document.querySelectorAll('.reveal:not(.in)').forEach(el=>io.observe(el));
+}else{document.querySelectorAll('.reveal').forEach(el=>el.classList.add('in'));}
+
+/* pricing toggle */
+document.querySelectorAll('.pt-btn').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.pt-btn').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  var ano=b.dataset.plan==='ano';
+  document.getElementById('priceAmount').textContent=ano?'275€':'25€';
+  document.getElementById('pricePeriod').textContent=ano?'/año':'/mes';
+  document.getElementById('priceNote').textContent=ano?'Equivale a un mes gratis frente al pago mensual.':'Sin permanencia. Cancela cuando quieras.';
+  dataLayer.push({event:'pricing_toggle',plan:b.dataset.plan,page_version:'app-social-v2'});
+}));
+
+let toastTimer;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+document.querySelectorAll('[data-checkout], .js-checkout').forEach(el=>el.addEventListener('click',(ev)=>{
+  ev.preventDefault();
+  dataLayer.push({event:'click_start_setup',cta_text:el.textContent.trim(),cta_section:getSection(el),page_version:'app-social-v2'});
+  if(CHECKOUT_URL){ window.location.href=CHECKOUT_URL; }
+  else{ showToast('🚀 Pasarela de pago próximamente. Mientras, cuéntanos tus dudas abajo.'); document.getElementById('hablar').scrollIntoView({behavior:'smooth'}); }
+}));
+
+document.querySelectorAll('.js-talk').forEach(el=>el.addEventListener('click',(ev)=>{
+  ev.preventDefault();
+  document.getElementById('hablar').scrollIntoView({behavior:'smooth'});
+}));
+
+const modal=document.getElementById('videoModal'), modalVideo=document.getElementById('modalVideo');
+function openVideo(){
+  if(VIDEO_URL){
+    let embed=VIDEO_URL;
+    const yt=VIDEO_URL.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/))([\w-]+)/);
+    const vm=VIDEO_URL.match(/vimeo\.com\/(\d+)/);
+    if(yt){ modalVideo.innerHTML='<iframe src="https://www.youtube.com/embed/'+yt[1]+'?autoplay=1" allow="autoplay; fullscreen" allowfullscreen></iframe>'; }
+    else if(vm){ modalVideo.innerHTML='<iframe src="https://player.vimeo.com/video/'+vm[1]+'?autoplay=1" allow="autoplay; fullscreen" allowfullscreen></iframe>'; }
+    else{ modalVideo.innerHTML='<video src="'+embed+'" controls autoplay></video>'; }
+  }else{
+    modalVideo.innerHTML='<div class="modal-placeholder"><div class="pic">▶</div><h3 style="font-family:Outfit;font-weight:700;font-size:1.2rem">Vídeo próximamente</h3><p>Aquí irá el vídeo explicativo de Placenet (1 min). Mientras tanto, puedes escribirnos.</p></div>';
+  }
+  modal.hidden=false; document.body.style.overflow='hidden';
+}
+function closeVideo(){ modal.hidden=true; modalVideo.innerHTML=''; document.body.style.overflow=''; }
+document.querySelectorAll('[data-video], .js-video').forEach(el=>el.addEventListener('click',function(e){e.preventDefault();openVideo();dataLayer.push({event:'video_open',cta_section:getSection(el),page_version:'app-social-v2'});}));
+modal.querySelectorAll('[data-close]').forEach(el=>el.addEventListener('click',closeVideo));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)closeVideo();});
+
+const form=document.getElementById('demoForm');
+form.addEventListener('submit',async(ev)=>{
+  ev.preventDefault();
+  if(!form.checkValidity()){form.reportValidity();return;}
+  const btn=form.querySelector('[type=submit]');
+  btn.disabled=true;btn.textContent='Enviando…';
+  const data=Object.fromEntries(new FormData(form));
+  const hoy=new Date();
+  data.fecha=hoy.toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric'});
+  try{
+    await fetch('https://hook.eu1.make.com/xlhv9a44ugjh6tr2rz3qprdv0pg6eyii',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(data)
+    });
+    form.style.display='none';
+    document.getElementById('formSuccess').style.display='block';
+  }catch(e){
+    btn.disabled=false;btn.textContent='Cuéntanos tus dudas';
+    alert('Error al enviar. Por favor inténtalo de nuevo.');
+  }
+});
+</script>
+
+<script>
+window.dataLayer = window.dataLayer || [];
+dataLayer.push({event:'landing_view', page_version:'app-social-v2'});
+
+function getSection(el) {
+  var s = el.closest('section');
+  if (!s) { var h = el.closest('header'); if (h) return 'nav'; return 'unknown'; }
+  return s.id || s.className.split(' ')[0] || 'unknown';
+}
+
+var formStarted = false;
+var demoForm = document.getElementById('demoForm');
+if (demoForm) {
+  demoForm.addEventListener('focusin', function() {
+    if (formStarted) return;
+    formStarted = true;
+    dataLayer.push({ event: 'form_start', form_id: 'demoForm', page_version: 'app-social-v2' });
+  });
+  demoForm.addEventListener('submit', function() {
+    if (!demoForm.checkValidity()) return;
+    dataLayer.push({
+      event: 'form_submit',
+      form_id: 'demoForm',
+      tipo_local: (document.getElementById('tipo') || {}).value || '',
+      page_version: 'app-social-v2'
+    });
+  });
+}
+
+var depths = [25, 50, 75, 100];
+var depthsFired = {};
+window.addEventListener('scroll', function() {
+  var scrolled = window.scrollY + window.innerHeight;
+  var total = document.documentElement.scrollHeight;
+  var pct = Math.round((scrolled / total) * 100);
+  depths.forEach(function(d) {
+    if (pct >= d && !depthsFired[d]) {
+      depthsFired[d] = true;
+      dataLayer.push({ event: 'scroll_depth', depth: d, page_version: 'app-social-v2' });
+    }
+  });
+}, { passive: true });
+</script>
+</body>
+</html>

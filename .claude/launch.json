@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "placenet-app-social",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "5680"],
+      "port": 5680
+    }
+  ]
+}
