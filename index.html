@@ -321,6 +321,9 @@ header.nav.solid .nav-toggle span{background:var(--ink)}
 .field input::placeholder,.field textarea::placeholder{color:var(--muted-2)}
 .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--indigo);box-shadow:0 0 0 4px rgba(99,95,229,.14)}
 .form-card .btn-primary{width:100%;margin-top:.4rem}
+.field-check{display:flex;gap:.6rem;align-items:flex-start;margin:1.2rem 0 .3rem;font-size:.85rem;color:var(--muted);line-height:1.45;cursor:pointer}
+.field-check input{width:18px;height:18px;flex:none;margin-top:2px;accent-color:var(--indigo);cursor:pointer}
+.field-check a{color:var(--indigo);font-weight:600;text-decoration:underline;text-underline-offset:2px}
 .form-note{font-size:.8rem;color:var(--muted-2);margin-top:.85rem;text-align:center}
 .form-success{display:none;text-align:center;padding:2rem 1rem}
 .form-success .tick{width:60px;height:60px;border-radius:50%;background:var(--grad-cool);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.7rem;margin:0 auto 1rem}
@@ -739,14 +742,18 @@ footer{background:var(--ink);color:#9a93b6;padding:36px 0;border-top:1px solid r
         <p class="fdesc">Escríbenos y el equipo de Placenet te resuelve cualquier duda.</p>
         <div class="fgrid">
           <div class="field"><label for="nombre">Nombre</label><input id="nombre" name="nombre" type="text" required placeholder="Tu nombre" /></div>
-          <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" required placeholder="tucorreo@ejemplo.com" /></div>
-          <div class="field"><label for="telefono">Teléfono</label><input id="telefono" name="telefono" type="tel" placeholder="600 123 456" /></div>
+          <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" required pattern="[^@\s]+@[^@\s]+\.[^@\s]+" placeholder="tucorreo@ejemplo.com" title="Introduce un email válido, p. ej. nombre@dominio.com" /></div>
+          <div class="field"><label for="telefono">Teléfono</label><input id="telefono" name="telefono" type="tel" required pattern="[0-9]{9}" inputmode="numeric" maxlength="9" placeholder="600123456" title="9 cifras, sin espacios, puntos ni prefijo +34" /></div>
           <div class="field"><label for="local">Nombre del local</label><input id="local" name="local" type="text" required placeholder="Nombre de tu local" /></div>
           <div class="field full"><label for="tipo">Tipo de local</label>
             <select id="tipo" name="tipo" required><option value="" selected disabled>Selecciona una opción</option><option>Discoteca</option><option>Bar musical</option><option>Bar social</option><option>Sala de eventos</option><option>Otro</option></select>
           </div>
           <div class="field full"><label for="mensaje">Mensaje <span class="opt">(opcional)</span></label><textarea id="mensaje" name="mensaje" placeholder="Cuéntanos qué te gustaría conseguir con Placenet"></textarea></div>
         </div>
+        <label class="field-check" for="privacidad">
+          <input id="privacidad" name="privacidad" type="checkbox" required />
+          <span>He leído y acepto la <a href="https://placenet.app/privacidad.html" target="_blank" rel="noopener">política de privacidad</a> y el tratamiento de mis datos para gestionar mi solicitud.</span>
+        </label>
         <button type="submit" class="btn btn-primary btn-lg">Cuéntanos tus dudas</button>
         <p class="form-note">Te responderemos en menos de 24h laborables. Sin compromiso.</p>
       </form>
@@ -844,6 +851,23 @@ modal.querySelectorAll('[data-close]').forEach(el=>el.addEventListener('click',c
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)closeVideo();});
 
 const form=document.getElementById('demoForm');
+
+/* mensajes de error personalizados (teléfono y email) */
+function customMsg(el, resolver){
+  el.addEventListener('input',()=>el.setCustomValidity(''));
+  el.addEventListener('invalid',()=>el.setCustomValidity(resolver(el.validity)));
+}
+customMsg(document.getElementById('telefono'), v=>{
+  if(v.valueMissing) return 'Introduce tu número de teléfono.';
+  if(v.patternMismatch||v.tooLong||v.tooShort) return 'Debe tener 9 cifras, sin espacios, puntos ni prefijo (+34). Ej.: 600123456';
+  return '';
+});
+customMsg(document.getElementById('email'), v=>{
+  if(v.valueMissing) return 'Introduce tu email.';
+  if(v.typeMismatch||v.patternMismatch) return 'Introduce un email válido. Ej.: nombre@dominio.com';
+  return '';
+});
+
 form.addEventListener('submit',async(ev)=>{
   ev.preventDefault();
   if(!form.checkValidity()){form.reportValidity();return;}
